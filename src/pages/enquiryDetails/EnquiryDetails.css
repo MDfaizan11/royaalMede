@@ -1,0 +1,238 @@
+.EnquiryDetails-container {
+  padding: 30px 20px;
+  max-width: 1200px;
+  margin: auto;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 25px;
+    font-size: 2rem;
+    color: #333;
+}
+
+h2 {
+    text-align: center;
+    margin-bottom: 1rem;
+    color: #333;
+}
+
+.EnquiryDetails-button-group {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 30px;
+}
+
+.EnquiryDetails-button-group button {
+  padding: 12px 25px;
+  font-size: 16px;
+  background-color: #0dada5;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.EnquiryDetails-button-group button:hover {
+  background-color: #007b8a;
+}
+
+.EnquiryDetails-table-container {
+  overflow-x: auto;
+  margin-top: 20px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  padding: 10px;
+}
+
+.EnquiryDetails-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 600px;
+}
+
+.EnquiryDetails-th,
+.EnquiryDetails-td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #eee;
+  text-align: left;
+}
+
+.EnquiryDetails-th {
+  background-color: #f4f4f4;
+  font-weight: 600;
+}
+
+.EnquiryDetails-td {
+  background-color: #fff;
+}
+
+.EnquiryDetails-actions button {
+  background: transparent;
+  border: none;
+  font-size: 18px;
+  margin: 0 6px;
+  cursor: pointer;
+  color: #444;
+}
+
+.EnquiryDetails-actions button:hover {
+  color: #0dada5;
+}
+
+.EnquiryDetails-pagination {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+  gap: 10px;
+}
+
+.EnquiryDetails-pagination button {
+  padding: 8px 14px;
+  font-size: 14px;
+  border: 1px solid #ccc;
+  background: #fff;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.EnquiryDetails-pagination button.EnquiryDetails-active,
+.EnquiryDetails-pagination button:hover {
+  background-color: #0dada5;
+  color: white;
+  border-color: #0dada5;
+}
+
+.EnquiryDetails-pagination button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.EnquiryDetails-career-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 30px 0 20px;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.EnquiryDetails-search-wrapper input {
+  padding: 12px 16px;
+  font-size: 16px;
+  width: 100%;
+  max-width: 400px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  transition: border-color 0.3s ease;
+}
+
+.EnquiryDetails-search-wrapper input:focus {
+  border-color: #0dada5;
+}
+
+.EnquiryDetails-button-wrapper button {
+  padding: 12px 20px;
+  font-size: 16px;
+  background-color: #0dada5;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.3s ease;
+  white-space: nowrap;
+}
+
+.EnquiryDetails-button-wrapper button:hover {
+  background-color: #007b8a;
+}
+
+.EnquiryDetails-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.EnquiryDetails-career-form {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  width: 90%;
+  max-width: 500px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.EnquiryDetails-career-form input,
+.EnquiryDetails-career-form textarea {
+  padding: 12px;
+  font-size: 16px;
+  width: 100%;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  resize: vertical;
+}
+
+.EnquiryDetails-career-form textarea {
+  height: 100px;
+}
+
+.EnquiryDetails-career-form button {
+  padding: 12px;
+  font-size: 16px;
+  border: none;
+  border-radius: 8px;
+  background-color: #0dada5;
+  color: white;
+  cursor: pointer;
+}
+
+.EnquiryDetails-career-form button:hover {
+  background-color: #007b8a;
+}
+
+.EnquiryDetails-form-buttons {
+  display: flex;
+  justify-content: space-between;
+}
+
+@media (max-width: 768px) {
+  .EnquiryDetails-button-group {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .EnquiryDetails-career-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .EnquiryDetails-search-wrapper input,
+  .EnquiryDetails-button-wrapper button {
+    width: 100%;
+  }
+
+  .EnquiryDetails-table,
+  .EnquiryDetails-th,
+  .EnquiryDetails-td {
+    font-size: 14px;
+  }
+
+  .EnquiryDetails-career-form {
+    width: 90%;
+  }
+}
