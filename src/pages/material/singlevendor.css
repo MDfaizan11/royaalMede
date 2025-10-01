@@ -1,3 +1,4 @@
+/* General container styles */
 .singleVendor-container {
   max-width: 1280px;
   margin: 0 auto;
@@ -200,61 +201,28 @@
   }
 }
 
-.singleVendor-table-cell-invoice,
-.singleVendor-table-cell-date {
-  vertical-align: top;
-}
-
 .singleVendor-actions-cell {
-  vertical-align: top;
+  vertical-align: middle;
   padding: 0.25rem;
   text-align: center;
   width: 120px;
 }
 
-/* Material Actions Container */
 .singleVendor-material-actions {
   display: flex;
-  /* flex-direction: column; */
   gap: 0.25rem;
   align-items: center;
+  justify-content: center;
   flex-wrap: wrap;
 }
 
-/* Single Material Delete Button */
-.singleVendor-single-delete-button {
-  width: 28px;
-  height: 28px;
-  border: none;
-  border-radius: 0.375rem;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1rem;
-  color: #ef4444;
-  background-color: rgba(239, 68, 68, 0.1);
-  transition: all 0.2s ease;
-  border: 1px solid rgba(239, 68, 68, 0.2);
-}
-
-.singleVendor-single-delete-button:hover {
-  background-color: #fee2e2;
-  color: #dc2626;
-  transform: scale(1.05);
-  box-shadow: 0 2px 4px rgba(239, 68, 68, 0.2);
-}
-
-/* Group Actions Container */
 .singleVendor-group-actions {
   display: flex;
   gap: 0.25rem;
-  margin-top: 0.25rem;
   justify-content: center;
   flex-wrap: wrap;
 }
 
-/* Group Edit and Delete Buttons */
 .singleVendor-edit-button,
 .singleVendor-group-delete-button {
   width: 32px;
@@ -298,7 +266,6 @@
   padding: 2rem;
 }
 
-/* Modal Overlay Styles */
 .singleVendor-modal-overlay {
   position: fixed;
   top: 0;
@@ -449,15 +416,6 @@
   padding-bottom: 0.25rem;
 }
 
-.singleVendor-item-id {
-  font-size: 0.75rem;
-  color: #6b7280;
-  font-weight: normal;
-  background-color: #f3f4f6;
-  padding: 0.125rem 0.5rem;
-  border-radius: 0.25rem;
-}
-
 .singleVendor-item-row {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr 1fr auto;
@@ -595,74 +553,37 @@
   font-weight: bold;
 }
 
-/* Loading and Error States */
-.singleVendor-loading {
-  display: inline-block;
-  width: 20px;
-  height: 20px;
-  border: 2px solid #f3f4f6;
-  border-top: 2px solid #059669;
-  border-radius: 50%;
-  animation: singleVendor-spin 1s linear infinite;
+/* Table Footer Styles */
+.singleVendor-table-footer {
+  background-color: #f3f4f6;
+  font-weight: 600;
+  color: #1f2937;
 }
 
-@keyframes singleVendor-spin {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
+.singleVendor-footer-label {
+  text-align: right;
+  padding-right: 1rem;
+  font-weight: 600;
+  color: #374151;
 }
 
-.singleVendor-error {
-  background-color: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #dc2626;
-  padding: 0.75rem;
-  border-radius: 0.375rem;
-  margin: 1rem 0;
+.singleVendor-footer-value {
+  text-align: left;
+  font-weight: 700;
+  color: #059669;
 }
 
-.singleVendor-success {
-  background-color: #f0fdf4;
-  border: 1px solid #bbf7d0;
-  color: #166534;
-  padding: 0.75rem;
-  border-radius: 0.375rem;
-  margin: 1rem 0;
+/* Material and Payment row styles */
+.singleVendor-material-row {
+  background-color: #ffffff;
 }
 
-/* Responsive adjustments for modal */
-@media (max-width: 480px) {
-  .singleVendor-modal {
-    margin: 0.5rem;
-  }
+.singleVendor-payment-row {
+  background-color: #f0fdf4; /* Light green for payment rows */
+}
 
-  .singleVendor-form {
-    padding: 1rem;
-  }
-
-  .singleVendor-modal-header {
-    padding: 1rem;
-  }
-
-  .singleVendor-action-buttons {
-    flex-direction: column;
-    gap: 0.125rem;
-  }
-
-  .singleVendor-edit-button,
-  .singleVendor-group-delete-button,
-  .singleVendor-single-delete-button {
-    width: 28px;
-    height: 28px;
-  }
-
-  .singleVendor-material-actions {
-    flex-direction: row;
-    gap: 0.125rem;
-  }
+.singleVendor-payment-row td {
+  color: #166534; /* Darker green for payment row text */
 }
 
 /* Print styles */
@@ -716,9 +637,34 @@
 
   .singleVendor-material-actions,
   .singleVendor-group-actions,
-  .singleVendor-single-delete-button,
   .singleVendor-edit-button,
   .singleVendor-group-delete-button {
     display: none;
+  }
+
+  .singleVendor-table th:nth-child(8),
+  .singleVendor-table td:nth-child(8) {
+    display: none;
+  }
+
+  .singleVendor-table-footer {
+    background-color: #f3f4f6;
+    font-size: 8pt;
+    color: #000000;
+  }
+
+  .singleVendor-footer-label {
+    text-align: right;
+    padding-right: 0.5rem;
+    color: #000000;
+  }
+
+  .singleVendor-footer-value {
+    text-align: left;
+    color: #000000;
+  }
+
+  .singleVendor-payment-row {
+    background-color: #f0fdf4;
   }
 }

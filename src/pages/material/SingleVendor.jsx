@@ -821,6 +821,7 @@ function SingleVendor() {
   const printRef = useRef();
 
   const [materialData, setMaterialData] = useState([]);
+  const [payments, setPayments] = useState([]);
   const [showAddMaterialModal, setShowAddMaterialModal] = useState(false);
   const [showEditMaterialModal, setShowEditMaterialModal] = useState(false);
   const [editFormData, setEditFormData] = useState({
@@ -835,9 +836,12 @@ function SingleVendor() {
   const [isLoading, setIsLoading] = useState(false);
   const [isPrinting, setIsPrinting] = useState(false);
 
-  // Function to format numbers with commas
+  // Function to format numbers with commas, handling undefined/null
   const formatNumber = (num) => {
-    return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    if (num === undefined || num === null) return "0";
+    return Number(num)
+      .toFixed(2)
+      .replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   };
 
   // Function to handle print
@@ -847,7 +851,7 @@ function SingleVendor() {
       const element = printRef.current;
       const opt = {
         margin: 10,
-        filename: `Vendor_${vendorName}_Materials.pdf`,
+        filename: `Vendor_${vendorName}_Materials_and_Payments.pdf`,
         image: { type: "jpeg", quality: 0.98 },
         html2canvas: { scale: 2 },
         jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
@@ -962,7 +966,6 @@ function SingleVendor() {
           },
         }
       );
-
       if (response.status === 200 || response.status === 201) {
         alert("Materials added successfully!");
         setShowAddMaterialModal(false);
@@ -1019,8 +1022,6 @@ function SingleVendor() {
             (item) => item.name && item.price && item.unit && item.quantity
           ),
       };
-
-      console.log("PUT Payload:", JSON.stringify(payload, null, 2));
 
       const response = await axios.put(`${BASE_URL}/update-items`, payload, {
         headers: {
@@ -1200,7 +1201,6 @@ function SingleVendor() {
           },
         }
       );
-
       setMaterialData([response.data]);
     } catch (error) {
       console.error("Error fetching material data:", error);
@@ -1215,8 +1215,30 @@ function SingleVendor() {
     }
   }
 
+  async function fetchPayments() {
+    setIsLoading(true);
+    try {
+      const response = await axios.get(
+        `${BASE_URL}/show-All-payment?vendorId=${vendorId}&projectId=${projectId}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
+      setPayments(response.data);
+    } catch (error) {
+      console.error("Error fetching payments:", error);
+      alert("Error fetching payments. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
   useEffect(() => {
     getAllMaterialData();
+    fetchPayments();
   }, [vendorId, projectId]);
 
   // Calculate totals
@@ -1226,9 +1248,9 @@ function SingleVendor() {
     let totalBalance = 0;
 
     materialData.forEach((data) => {
-      totalAmount += data.totalAmount || 0;
-      totalPaid += data.amountPaid || 0;
-      totalBalance += data.balanceAmount || 0;
+      totalAmount += Number(data.totalAmount) || 0;
+      totalPaid += Number(data.amountPaid) || 0;
+      totalBalance += Number(data.balanceAmount) || 0;
     });
 
     return { totalAmount, totalPaid, totalBalance };
@@ -1236,29 +1258,33 @@ function SingleVendor() {
 
   const { totalAmount, totalPaid, totalBalance } = calculateTotals();
 
-  // Process materials for display
-  const processMaterialsForDisplay = () => {
-    const allMaterials = [];
+  // Process merged data for display, grouped by date
+  const processMergedDataForDisplay = () => {
+    const allEntries = [];
 
+    // Process material data
     materialData.forEach((data) => {
       if (data.materials && Array.isArray(data.materials)) {
         data.materials.forEach((materialGroup) => {
-          const groupKey = `${materialGroup.date}_${materialGroup.materialId}`;
-
-          if (!allMaterials[groupKey]) {
-            allMaterials[groupKey] = {
-              date: materialGroup.date,
-              materialId: materialGroup.materialId,
-              totalAmount: materialGroup.totalAmount,
-              items: [],
-            };
-          }
-
           if (materialGroup.items && Array.isArray(materialGroup.items)) {
             materialGroup.items.forEach((item) => {
-              allMaterials[groupKey].items.push({
-                ...item,
-                materialId: materialGroup.materialId,
+              allEntries.push({
+                type: "material",
+                id: materialGroup.materialId,
+                date: materialGroup.date,
+                materialName: item.name,
+                unit: item.unit,
+                price: item.price,
+                quantity: item.quantity,
+                totalItemPrice: item.totaliteamPrice,
+                itemId: item.itemId,
+                paidAmount: null, // No paid amount for material
+                remark: null, // No remark for material
+                materialGroup: {
+                  materialId: materialGroup.materialId,
+                  date: materialGroup.date,
+                  items: materialGroup.items,
+                },
               });
             });
           }
@@ -1266,12 +1292,46 @@ function SingleVendor() {
       }
     });
 
-    return Object.values(allMaterials).sort(
-      (a, b) => new Date(b.date) - new Date(a.date)
-    );
+    // Process payment data
+    payments.forEach((payment) => {
+      allEntries.push({
+        type: "payment",
+        id: payment.id,
+        date: payment.payDate,
+        materialName: "Payment",
+        unit: "-",
+        price: null,
+        quantity: null,
+        totalItemPrice: null,
+        paidAmount: payment.amount,
+        remark: payment.remark,
+      });
+    });
+
+    // Group by date
+    const groupedByDate = allEntries.reduce((acc, entry) => {
+      const date = entry.date;
+      if (!acc[date]) {
+        acc[date] = [];
+      }
+      acc[date].push(entry);
+      return acc;
+    }, {});
+
+    // Sort dates (newest first) and flatten entries
+    return Object.keys(groupedByDate)
+      .sort((a, b) => new Date(b) - new Date(a))
+      .reduce((acc, date) => {
+        // Sort entries within the same date: materials first, then payments
+        const sortedEntries = groupedByDate[date].sort((a, b) => {
+          if (a.type === b.type) return 0;
+          return a.type === "material" ? -1 : 1; // Materials before payments
+        });
+        return [...acc, ...sortedEntries];
+      }, []);
   };
 
-  const processedMaterials = processMaterialsForDisplay();
+  const mergedData = processMergedDataForDisplay();
 
   function handleAddPayment() {
     navigate(`/addpayment/${projectId}/${vendorId}/${vendorName}`);
@@ -1312,17 +1372,17 @@ function SingleVendor() {
         {[
           {
             title: "Total Amount",
-            value: `₹${formatNumber(totalAmount.toFixed(2))}`,
+            value: `₹${formatNumber(totalAmount)}`,
             bg: "singleVendor-card-blue",
           },
           {
             title: "Paid",
-            value: `₹${formatNumber(totalPaid.toFixed(2))}`,
+            value: `₹${formatNumber(totalPaid)}`,
             bg: "singleVendor-card-green",
           },
           {
             title: "Remaining",
-            value: `₹${formatNumber(totalBalance.toFixed(2))}`,
+            value: `₹${formatNumber(totalBalance)}`,
             bg: "singleVendor-card-red",
           },
         ].map((card, index) => (
@@ -1336,112 +1396,121 @@ function SingleVendor() {
       {/* Printable Area */}
       <div ref={printRef} className="singleVendor-print-area">
         <h3 className="singleVendor-print-title">Vendor: {vendorName}</h3>
-        <h4 className="singleVendor-table-title">Materials Details</h4>
+        <h4 className="singleVendor-table-title">Materials and Payments</h4>
         <div className="singleVendor-table-wrapper">
           <table className="singleVendor-table">
             <thead>
               <tr>
-                <th>Material ID</th>
                 <th>Date</th>
                 <th>Material Name</th>
                 <th>Unit</th>
                 <th>Price</th>
                 <th>Quantity</th>
-                <th>Total Item Price</th>
-                <th>Group Total</th>
+                <th>Total Amount</th>
+                <th>Paid Amount</th>
+                <th>Remark</th>
                 {!isPrinting && <th>Actions</th>}
               </tr>
             </thead>
             <tbody>
-              {processedMaterials.length > 0 ? (
-                processedMaterials.map((group, groupIndex) => {
-                  const { materialId, date, totalAmount, items } = group;
-                  const itemsCount = items.length;
-
-                  return items.map((item, itemIndex) => (
-                    <tr key={`${groupIndex}-${item.itemId}`}>
-                      <td
-                        className="singleVendor-table-cell-material"
-                        rowSpan={itemsCount}
-                        style={{
-                          display: itemIndex === 0 ? "table-cell" : "none",
-                          verticalAlign: "middle",
-                        }}
-                      >
-                        {itemIndex + 1}
-                      </td>
-                      <td
-                        className="singleVendor-table-cell-date"
-                        rowSpan={itemsCount}
-                        style={{
-                          display: itemIndex === 0 ? "table-cell" : "none",
-                          verticalAlign: "middle",
-                        }}
-                      >
-                        {date}
-                      </td>
-                      <td>{item.name}</td>
-                      <td>{item.unit}</td>
-                      <td>₹{formatNumber(item.price)}</td>
-                      <td>{item.quantity}</td>
-                      <td>₹{formatNumber(item.totaliteamPrice)}</td>
-                      <td
-                        className="singleVendor-table-cell-group-total"
-                        rowSpan={itemsCount}
-                        style={{
-                          display: itemIndex === 0 ? "table-cell" : "none",
-                          verticalAlign: "middle",
-                          fontWeight: "bold",
-                          color: "#27ae60",
-                        }}
-                      >
-                        ₹{formatNumber(totalAmount)}
-                      </td>
-                      {!isPrinting && (
-                        <td
-                          className="singleVendor-actions-cell"
-                          rowSpan={itemsCount}
-                          style={{
-                            display: itemIndex === 0 ? "table-cell" : "none",
-                            verticalAlign: "middle",
-                          }}
-                        >
+              {mergedData.length > 0 ? (
+                mergedData.map((entry, index) => (
+                  <tr
+                    key={`${entry.type}-${entry.id}-${index}`}
+                    className={
+                      entry.type === "payment"
+                        ? "singleVendor-payment-row"
+                        : "singleVendor-material-row"
+                    }
+                  >
+                    <td>
+                      {new Date(entry.date)
+                        .toLocaleDateString("en-GB", {
+                          day: "2-digit",
+                          month: "2-digit",
+                          year: "numeric",
+                        })
+                        .split("/")
+                        .join("-")}
+                    </td>
+                    <td>{entry.materialName}</td>
+                    <td>{entry.unit}</td>
+                    <td>
+                      {entry.price !== null
+                        ? `₹${formatNumber(entry.price)}`
+                        : "-"}
+                    </td>
+                    <td>{entry.quantity !== null ? entry.quantity : "-"}</td>
+                    <td>
+                      {entry.totalItemPrice !== null
+                        ? `₹${formatNumber(entry.totalItemPrice)}`
+                        : "-"}
+                    </td>
+                    <td>
+                      {entry.paidAmount !== null
+                        ? `₹${formatNumber(entry.paidAmount)} (paid)`
+                        : "-"}
+                    </td>
+                    <td>{entry.remark || "-"}</td>
+                    {!isPrinting && (
+                      <td>
+                        {entry.type === "material" ? (
                           <div className="singleVendor-material-actions">
                             <div className="singleVendor-group-actions">
                               <button
-                                onClick={() => handleEdit(group)}
+                                onClick={() => handleEdit(entry.materialGroup)}
                                 className="singleVendor-edit-button"
-                                title={`Edit ${itemsCount} materials for ${date}`}
+                                title={`Edit materials for ${entry.date}`}
                                 disabled={isLoading}
                               >
                                 <FaRegEdit />
                               </button>
                               <button
-                                onClick={() => handleDeleteGroup(materialId)}
+                                onClick={() => handleDeleteGroup(entry.id)}
                                 className="singleVendor-group-delete-button"
-                                title={`Delete ${itemsCount} materials for ${date}`}
+                                title={`Delete materials for ${entry.date}`}
                                 disabled={isLoading}
                               >
                                 <MdDelete />
                               </button>
                             </div>
                           </div>
-                        </td>
-                      )}
-                    </tr>
-                  ));
-                })
+                        ) : (
+                          "-"
+                        )}
+                      </td>
+                    )}
+                  </tr>
+                ))
               ) : (
                 <tr>
                   <td
-                    colSpan={!isPrinting ? 9 : 8}
+                    colSpan={isPrinting ? 8 : 9}
                     className="singleVendor-no-data"
                   >
-                    No materials found
+                    No materials or payments found
                   </td>
                 </tr>
               )}
             </tbody>
+            <tfoot>
+              <tr className="singleVendor-table-footer">
+                <td colSpan={5}></td>
+                <td className="singleVendor-footer-label">Total Paid:</td>
+                <td className="singleVendor-footer-value">
+                  ₹{formatNumber(totalPaid)}
+                </td>
+                <td colSpan={isPrinting ? 1 : 2}></td>
+              </tr>
+              <tr className="singleVendor-table-footer">
+                <td colSpan={5}></td>
+                <td className="singleVendor-footer-label">Balance Amount:</td>
+                <td className="singleVendor-footer-value">
+                  ₹{formatNumber(totalBalance)}
+                </td>
+                <td colSpan={isPrinting ? 1 : 2}></td>
+              </tr>
+            </tfoot>
           </table>
         </div>
       </div>
